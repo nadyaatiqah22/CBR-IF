@@ -1,0 +1,17 @@
+<%- include('../layouts/header', { pageTitle: '419 Sesi Kedaluwarsa' }) %>
+
+    <div
+        style="max-width: 550px; margin: 3rem auto; text-align: center; background: white; padding: 2.5rem; border-radius: 8px; border: 1px solid #e2e8f0;">
+        <h1 style="color: #f59e0b; font-size: 3rem; margin: 0;">419</h1>
+        <h2 style="color: var(--color-navy); margin: 0.5rem 0 1rem 0;">Halaman Kedaluwarsa (CSRF Token Invalid)</h2>
+        <p style="color: #64748b; margin-bottom: 1.5rem; line-height: 1.5;">
+            Permintaan ditolak karena token keamanan CSRF (_csrf_token) tidak valid atau sesi Anda telah kedaluwarsa
+            demi melindungi keamanan sistem.
+        </p>
+        <a href="javascript:history.back()" class="btn btn-primary"
+            style="background: var(--color-navy); color: white; padding: 0.65rem 1.25rem; border-radius: 4px; text-decoration: none; font-weight: 600;">
+            &larr; Kembali dan Coba Lagi
+        </a>
+    </div>
+
+    %- include('../layouts/footer') %>

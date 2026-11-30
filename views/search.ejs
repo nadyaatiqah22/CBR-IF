@@ -1,0 +1,278 @@
+<%- include('layouts/header', { pageTitle: 'Pencarian IR' }) %>
+
+<div style="margin-bottom: 2rem;">
+    <form action="/search" method="GET" style="display: flex; gap: 0.5rem; max-width: 800px;">
+        <input type="text" name="q" value="<%= query %>" placeholder="Ketik kata kunci pencarian (mis. keamanan siber, pembelajaran mesin)..." 
+               class="form-control" style="flex: 1; padding: 0.75rem 1rem; border-radius: 6px; border: 1px solid #cbd5e1;" required autofocus>
+        <button type="submit" class="btn btn-primary" style="padding: 0.75rem 1.25rem; border-radius: 6px; background-color: var(--color-teal); color: white; border: none; cursor: pointer;">
+            <%= query ? 'Cari Ulang' : 'Cari Dokumen' %>
+        </button>
+    </form>
+</div>
+
+<% if (!query) { %>
+    <!-- Keterangan Penjelasan Metode A dan Metode B Sebelum Melakukan Pencarian -->
+    <div style="margin-top: 1rem;">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <span style="background: #f0fdfa; color: #0f766e; font-size: 0.8rem; font-weight: 600; padding: 0.35rem 1rem; border-radius: 9999px; border: 1px solid #ccfbf1; text-transform: uppercase; letter-spacing: 0.05em;">
+                Komparasi Dua Metode Information Retrieval
+            </span>
+            <h2 style="color: #0f172a; margin: 0.75rem 0 0.5rem 0; font-size: 1.6rem; font-weight: 800;">
+                Penjelasan Metode Pencarian Sistem
+            </h2>
+            <p style="color: #64748b; font-size: 0.95rem; max-width: 650px; margin: 0 auto; line-height: 1.5;">
+                Sistem ini membandingkan dua pendekatan temu kembali informasi secara berdampingan untuk menguji peningkatan relevansi dokumen:
+            </p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2.5rem;">
+            <!-- Card Keterangan Metode A -->
+            <div class="card" style="background: white; border: 1px solid #e2e8f0; border-top: 4px solid var(--color-navy); border-radius: 10px; padding: 1.75rem; box-shadow: 0 4px 12px -2px rgba(0,0,0,0.03);">
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+                    <span style="background: #f1f5f9; color: var(--color-navy); font-weight: 800; font-size: 0.85rem; padding: 0.25rem 0.6rem; border-radius: 6px;">
+                        METODE A
+                    </span>
+                    <h3 style="margin: 0; color: #0f172a; font-size: 1.2rem; font-weight: 700;">Original Query</h3>
+                </div>
+                <p style="color: #475569; font-size: 0.9rem; line-height: 1.6; margin-bottom: 1rem;">
+                    Kueri asli pengguna diproses langsung melalui pipeline Information Retrieval standar tanpa penambahan kata sinonim:
+                </p>
+                <ul style="color: #64748b; font-size: 0.85rem; line-height: 1.7; padding-left: 1.25rem; margin: 0;">
+                    <li><strong>Case Folding & Cleaning:</strong> Menyeragamkan huruf kecil dan menghapus simbol/tanda baca.</li>
+                    <li><strong>Tokenizing & Stopword Removal:</strong> Memilah kata dan menyaring stopword bahasa Indonesia (Tala).</li>
+                    <li><strong>Stemming Morfologi:</strong> Mengubah kata berimbuhan ke kata dasar (Nazief & Adriani).</li>
+                    <li><strong>Pembobotan TF-IDF & Cosine Similarity:</strong> Menghitung kemiripan sudut vektor antara query asli dan korpus dokumen.</li>
+                </ul>
+            </div>
+
+            <!-- Card Keterangan Metode B -->
+            <div class="card" style="background: white; border: 1px solid #ccfbf1; border-top: 4px solid var(--color-teal); border-radius: 10px; padding: 1.75rem; box-shadow: 0 4px 12px -2px rgba(0,0,0,0.03);">
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+                    <span style="background: #ccfbf1; color: #0f766e; font-weight: 800; font-size: 0.85rem; padding: 0.25rem 0.6rem; border-radius: 6px;">
+                        METODE B
+                    </span>
+                    <h3 style="margin: 0; color: #0f766e; font-size: 1.2rem; font-weight: 700;">Query Expansion (Sinonim)</h3>
+                </div>
+                <p style="color: #475569; font-size: 0.9rem; line-height: 1.6; margin-bottom: 1rem;">
+                    Kueri pengguna diperkaya terlebih dahulu dengan mendeteksi istilah utama dan menambahkan padanan sinonim dari kamus:
+                </p>
+                <ul style="color: #64748b; font-size: 0.85rem; line-height: 1.7; padding-left: 1.25rem; margin: 0;">
+                    <li><strong>Deteksi Kata Utama:</strong> Mencocokkan kueri dengan kamus sinonim di database.</li>
+                    <li><strong>Ekspansi Sinonim:</strong> Menambahkan padanan istilah (misal: <em>"keamanan siber"</em> &rarr; <em>"cybersecurity, keamanan digital"</em>).</li>
+                    <li><strong>Pipeline Preprocessing Identik:</strong> Kueri hasil ekspansi diproses dengan tahapan identik seperti Metode A.</li>
+                    <li><strong>Peningkatan Recall:</strong> Mampu menemukan dokumen yang mengandung istilah padanan sinonim.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Contoh Kueri Cepat -->
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem; text-align: center;">
+            <span style="color: #475569; font-size: 0.85rem; font-weight: 600; margin-right: 0.5rem;">Coba Kueri Cepat:</span>
+            <div style="display: inline-flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-top: 0.5rem;">
+                <a href="/search?q=keamanan+siber" style="background: white; border: 1px solid #cbd5e1; color: #0284c7; padding: 0.3rem 0.8rem; border-radius: 9999px; text-decoration: none; font-size: 0.8rem;">keamanan siber</a>
+                <a href="/search?q=pembelajaran+mesin" style="background: white; border: 1px solid #cbd5e1; color: #0284c7; padding: 0.3rem 0.8rem; border-radius: 9999px; text-decoration: none; font-size: 0.8rem;">pembelajaran mesin</a>
+                <a href="/search?q=kecerdasan+buatan" style="background: white; border: 1px solid #cbd5e1; color: #0284c7; padding: 0.3rem 0.8rem; border-radius: 9999px; text-decoration: none; font-size: 0.8rem;">kecerdasan buatan</a>
+                <a href="/search?q=komputasi+awan" style="background: white; border: 1px solid #cbd5e1; color: #0284c7; padding: 0.3rem 0.8rem; border-radius: 9999px; text-decoration: none; font-size: 0.8rem;">komputasi awan</a>
+            </div>
+        </div>
+    </div>
+<% } %>
+
+<% if (query) { %>
+    <!-- Info Query Expansion Box (UI Awal) -->
+    <div class="card" style="background: #f1f5f9; padding: 1.25rem; border-radius: 8px; margin-bottom: 1.5rem; border-left: 4px solid var(--color-teal);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <h4 style="margin: 0; color: var(--color-navy);">Informasi Pemrosesan Query</h4>
+            <% if (typeof duration !== 'undefined') { %>
+                <span style="font-size: 0.8rem; color: #64748b;">Durasi: <%= (duration * 1000).toFixed(2) %> ms</span>
+            <% } %>
+        </div>
+        <p style="margin: 0.25rem 0; font-size: 0.95rem;"><strong>Query Asli:</strong> "<%= queryInfo.original %>"</p>
+        <p style="margin: 0.25rem 0; font-size: 0.95rem;"><strong>Kata Utama Terdeteksi:</strong> 
+            <% if (queryInfo.detected && queryInfo.detected.length > 0) { %>
+                <span class="badge" style="background: #0284c7; color: white; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.85rem;"><%= queryInfo.detected.join(', ') %></span>
+            <% } else { %>
+                <em style="color: #94a3b8;">Tidak ada kata utama kamus terdeteksi</em>
+            <% } %>
+        </p>
+        <p style="margin: 0.25rem 0; font-size: 0.95rem;"><strong>Sinonim Ditambahkan:</strong> 
+            <% if (queryInfo.added && queryInfo.added.length > 0) { %>
+                <span class="badge" style="background: #10b981; color: white; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.85rem;"><%= queryInfo.added.join(', ') %></span>
+            <% } else { %>
+                <em style="color: #94a3b8;">Tidak ada sinonim ditambahkan</em>
+            <% } %>
+        </p>
+        <p style="margin: 0.25rem 0; font-size: 0.95rem;"><strong>Query Hasil Ekspansi:</strong> "<%= queryInfo.expansion %>"</p>
+    </div>
+
+    <!-- Hasil Dua Kolom Perbandingan Berdampingan (UI Awal) -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+        
+        <!-- Kolom Metode A: Original Query -->
+        <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #cbd5e1; padding-bottom: 0.5rem; margin-bottom: 1rem;">
+                <h3 style="margin: 0; font-size: 1.15rem; color: var(--color-navy);">Metode A: Original Query</h3>
+                <span style="font-size: 0.85rem; color: #64748b;"><%= resultsA.length %> dokumen ditemukan</span>
+            </div>
+
+            <% if (resultsA.length === 0) { %>
+                <p style="color: #64748b; font-style: italic;">Tidak ada dokumen yang cocok dengan query asli.</p>
+            <% } else { %>
+                <% resultsA.forEach((doc, idx) => { %>
+                    <div class="card" style="background: white; border: 1px solid #e2e8f0; border-radius: 6px; padding: 1rem; margin-bottom: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 0.8rem; background: #e2e8f0; padding: 0.15rem 0.4rem; border-radius: 3px;">Rank #<%= idx + 1 %></span>
+                            <span style="font-size: 0.85rem; font-weight: bold; color: var(--color-navy);">Skor Cosine: <%= doc.score %></span>
+                        </div>
+                        <h4 style="margin: 0.5rem 0 0.25rem 0;">
+                            <a href="/documents/<%= doc.id %>" style="color: var(--color-navy); text-decoration: none; font-weight: 600;">
+                                <%= doc.title %>
+                            </a>
+                        </h4>
+                        <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 0.5rem;">Kategori: <%= doc.category %></p>
+                        <p style="font-size: 0.9rem; color: #334155; margin: 0 0 0.75rem 0; line-height: 1.4;"><%= doc.content.substring(0, 160) %>...</p>
+                        
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <div style="display: flex; gap: 0.75rem; align-items: center;">
+                                <a href="/documents/<%= doc.id %>" style="font-size: 0.85rem; color: var(--color-teal); text-decoration: none; font-weight: 500;">
+                                    📄 Detail Dokumen
+                                </a>
+                                <% if (doc.url) { %>
+                                    <a href="<%= doc.url %>" target="_blank" rel="noopener noreferrer" style="font-size: 0.85rem; color: #0284c7; text-decoration: none; font-weight: 500;">
+                                        🎓 Google Scholar
+                                    </a>
+                                <% } %>
+                            </div>
+                            <button type="button" onclick="document.getElementById('tfidf-a-<%= idx %>').style.display = document.getElementById('tfidf-a-<%= idx %>').style.display === 'none' ? 'block' : 'none'"
+                                    style="background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; padding: 0.25rem 0.6rem; font-size: 0.78rem; cursor: pointer; color: #334155;">
+                                🔍 Detail TF-IDF
+                            </button>
+                        </div>
+
+                        <!-- Dropdown Detail TF-IDF -->
+                        <div id="tfidf-a-<%= idx %>" style="display: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 0.75rem; margin-top: 0.5rem; font-size: 0.8rem;">
+                            <div style="font-weight: 600; color: var(--color-navy); margin-bottom: 0.4rem;">Perhitungan Bobot TF-IDF Term Cocok:</div>
+                            <table style="width: 100%; border-collapse: collapse; margin-bottom: 0.5rem; font-size: 0.75rem;">
+                                <thead>
+                                    <tr style="border-bottom: 1px solid #cbd5e1; text-align: left; color: #475569;">
+                                        <th style="padding: 0.2rem;">Term</th>
+                                        <th style="padding: 0.2rem;">TF (Q)</th>
+                                        <th style="padding: 0.2rem;">TF (Doc)</th>
+                                        <th style="padding: 0.2rem;">IDF</th>
+                                        <th style="padding: 0.2rem;">W (Q)</th>
+                                        <th style="padding: 0.2rem;">W (Doc)</th>
+                                        <th style="padding: 0.2rem;">Dot</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% (doc.tfidf_details.terms || []).forEach(t => { %>
+                                        <tr style="border-bottom: 1px solid #f1f5f9;">
+                                            <td style="padding: 0.2rem; font-weight: 600;"><%= t.term %></td>
+                                            <td style="padding: 0.2rem;"><%= t.query_tf %></td>
+                                            <td style="padding: 0.2rem;"><%= t.doc_tf %></td>
+                                            <td style="padding: 0.2rem;"><%= t.idf %></td>
+                                            <td style="padding: 0.2rem;"><%= t.query_weight %></td>
+                                            <td style="padding: 0.2rem;"><%= t.doc_weight %></td>
+                                            <td style="padding: 0.2rem; font-weight: 600;"><%= t.product %></td>
+                                        </tr>
+                                    <% }) %>
+                                </tbody>
+                            </table>
+                            <div style="color: #475569; font-size: 0.75rem; border-top: 1px dashed #cbd5e1; padding-top: 0.35rem;">
+                                <div><strong>Dot Product (&Sigma; W_Q &times; W_D):</strong> <%= doc.tfidf_details.dot_product %></div>
+                                <div><strong>Panjang Vektor ||Q||:</strong> <%= doc.tfidf_details.query_norm %> | <strong>||D||:</strong> <%= doc.tfidf_details.doc_norm %></div>
+                                <div style="margin-top: 0.2rem; color: #0284c7;"><strong>Cosine Formula:</strong> <%= doc.tfidf_details.formula %></div>
+                            </div>
+                        </div>
+
+                    </div>
+                <% }) %>
+            <% } %>
+        </div>
+
+        <!-- Kolom Metode B: Query Expansion -->
+        <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--color-teal); padding-bottom: 0.5rem; margin-bottom: 1rem;">
+                <h3 style="margin: 0; font-size: 1.15rem; color: var(--color-teal);">Metode B: Query Expansion</h3>
+                <span style="font-size: 0.85rem; color: #64748b;"><%= resultsB.length %> dokumen ditemukan</span>
+            </div>
+
+            <% if (resultsB.length === 0) { %>
+                <p style="color: #64748b; font-style: italic;">Tidak ada dokumen yang cocok dengan query ekspansi.</p>
+            <% } else { %>
+                <% resultsB.forEach((doc, idx) => { %>
+                    <div class="card" style="background: white; border: 1px solid #cbd5e1; border-left: 3px solid var(--color-teal); border-radius: 6px; padding: 1rem; margin-bottom: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 0.8rem; background: #ccfbf1; color: #0f766e; padding: 0.15rem 0.4rem; border-radius: 3px;">Rank #<%= idx + 1 %></span>
+                            <span style="font-size: 0.85rem; font-weight: bold; color: var(--color-teal);">Skor Cosine: <%= doc.score %></span>
+                        </div>
+                        <h4 style="margin: 0.5rem 0 0.25rem 0;">
+                            <a href="/documents/<%= doc.id %>" style="color: var(--color-navy); text-decoration: none; font-weight: 600;">
+                                <%= doc.title %>
+                            </a>
+                        </h4>
+                        <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 0.5rem;">Kategori: <%= doc.category %></p>
+                        <p style="font-size: 0.9rem; color: #334155; margin: 0 0 0.75rem 0; line-height: 1.4;"><%= doc.content.substring(0, 160) %>...</p>
+                        
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <div style="display: flex; gap: 0.75rem; align-items: center;">
+                                <a href="/documents/<%= doc.id %>" style="font-size: 0.85rem; color: var(--color-teal); text-decoration: none; font-weight: 500;">
+                                    📄 Detail Dokumen
+                                </a>
+                                <% if (doc.url) { %>
+                                    <a href="<%= doc.url %>" target="_blank" rel="noopener noreferrer" style="font-size: 0.85rem; color: #0d9488; text-decoration: none; font-weight: 500;">
+                                        🎓 Google Scholar
+                                    </a>
+                                <% } %>
+                            </div>
+                            <button type="button" onclick="document.getElementById('tfidf-b-<%= idx %>').style.display = document.getElementById('tfidf-b-<%= idx %>').style.display === 'none' ? 'block' : 'none'"
+                                    style="background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 4px; padding: 0.25rem 0.6rem; font-size: 0.78rem; cursor: pointer; color: #0f766e;">
+                                🔍 Detail TF-IDF
+                            </button>
+                        </div>
+
+                        <!-- Dropdown Detail TF-IDF -->
+                        <div id="tfidf-b-<%= idx %>" style="display: none; background: #f0fdfa; border: 1px solid #ccfbf1; border-radius: 6px; padding: 0.75rem; margin-top: 0.5rem; font-size: 0.8rem;">
+                            <div style="font-weight: 600; color: #0f766e; margin-bottom: 0.4rem;">Perhitungan Bobot TF-IDF Term Cocok:</div>
+                            <table style="width: 100%; border-collapse: collapse; margin-bottom: 0.5rem; font-size: 0.75rem;">
+                                <thead>
+                                    <tr style="border-bottom: 1px solid #99f6e4; text-align: left; color: #0f766e;">
+                                        <th style="padding: 0.2rem;">Term</th>
+                                        <th style="padding: 0.2rem;">TF (Q)</th>
+                                        <th style="padding: 0.2rem;">TF (Doc)</th>
+                                        <th style="padding: 0.2rem;">IDF</th>
+                                        <th style="padding: 0.2rem;">W (Q)</th>
+                                        <th style="padding: 0.2rem;">W (Doc)</th>
+                                        <th style="padding: 0.2rem;">Dot</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% (doc.tfidf_details.terms || []).forEach(t => { %>
+                                        <tr style="border-bottom: 1px solid #e6fffa;">
+                                            <td style="padding: 0.2rem; font-weight: 600;"><%= t.term %></td>
+                                            <td style="padding: 0.2rem;"><%= t.query_tf %></td>
+                                            <td style="padding: 0.2rem;"><%= t.doc_tf %></td>
+                                            <td style="padding: 0.2rem;"><%= t.idf %></td>
+                                            <td style="padding: 0.2rem;"><%= t.query_weight %></td>
+                                            <td style="padding: 0.2rem;"><%= t.doc_weight %></td>
+                                            <td style="padding: 0.2rem; font-weight: 600;"><%= t.product %></td>
+                                        </tr>
+                                    <% }) %>
+                                </tbody>
+                            </table>
+                            <div style="color: #134e4a; font-size: 0.75rem; border-top: 1px dashed #99f6e4; padding-top: 0.35rem;">
+                                <div><strong>Dot Product (&Sigma; W_Q &times; W_D):</strong> <%= doc.tfidf_details.dot_product %></div>
+                                <div><strong>Panjang Vektor ||Q||:</strong> <%= doc.tfidf_details.query_norm %> | <strong>||D||:</strong> <%= doc.tfidf_details.doc_norm %></div>
+                                <div style="margin-top: 0.2rem; color: #0f766e;"><strong>Cosine Formula:</strong> <%= doc.tfidf_details.formula %></div>
+                            </div>
+                        </div>
+
+                    </div>
+                <% }) %>
+            <% } %>
+        </div>
+
+    </div>
+<% } %>
+
+<%- include('layouts/footer') %>

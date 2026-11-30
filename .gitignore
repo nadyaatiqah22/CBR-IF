@@ -1,0 +1,41 @@
+# Node dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+*.env
+firebase-service-account*.json
+*serviceAccountKey*.json
+service-account*.json
+
+# Storage & Logs
+storage/uploads/*
+storage/cache/*
+storage/logs/*
+!storage/**/.gitkeep
+logs/
+*.log
+
+# Vercel & Build outputs
+.vercel/
+dist/
+build/
+
+# OS metadata & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

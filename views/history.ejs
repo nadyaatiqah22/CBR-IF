@@ -1,0 +1,56 @@
+<%- include('layouts/header', { pageTitle: 'Riwayat Pencarian' }) %>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+    <div>
+        <h2 style="color: var(--color-navy); margin: 0 0 0.25rem 0;">Riwayat Pencarian Pengguna</h2>
+        <p style="color: #64748b; margin: 0; font-size: 0.9rem;">Daftar kata kunci yang pernah dicari dalam sesi sistem temu kembali informasi.</p>
+    </div>
+
+    <% if (history && history.length > 0) { %>
+        <form action="/history/clear" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus seluruh riwayat pencarian?');">
+            <input type="hidden" name="_csrf_token" value="<%= csrfToken %>">
+            <button type="submit" class="btn btn-outline" style="background: #fee2e2; border: 1px solid #fca5a5; color: #b91c1c; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer; font-weight: 500;">
+                🗑️ Bersihkan Riwayat
+            </button>
+        </form>
+    <% } %>
+</div>
+
+<% if (typeof success !== 'undefined' && success) { %>
+    <div style="background: #dcfce7; border-left: 4px solid #22c55e; color: #166534; padding: 0.75rem; border-radius: 4px; margin-bottom: 1rem; font-size: 0.9rem;">
+        <%= success %>
+    </div>
+<% } %>
+
+<div class="card" style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem;">
+    <% if (!history || history.length === 0) { %>
+        <p style="color: #64748b; text-align: center; margin: 1.5rem 0;">Belum ada riwayat pencarian yang tersimpan.</p>
+    <% } else { %>
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+            <thead>
+                <tr style="border-bottom: 2px solid #e2e8f0; text-align: left; color: #475569;">
+                    <th style="padding: 0.6rem;">No</th>
+                    <th style="padding: 0.6rem;">Kata Kunci / Query</th>
+                    <th style="padding: 0.6rem;">Waktu Pencarian</th>
+                    <th style="padding: 0.6rem; text-align: right;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% history.forEach((item, index) => { %>
+                    <tr style="border-bottom: 1px solid #f1f5f9;">
+                        <td style="padding: 0.6rem;"><%= index + 1 %></td>
+                        <td style="padding: 0.6rem; font-weight: 600; color: var(--color-navy);"><%= item.query %></td>
+                        <td style="padding: 0.6rem; color: #64748b;"><%= new Date(item.timestamp).toLocaleString('id-ID') %></td>
+                        <td style="padding: 0.6rem; text-align: right;">
+                            <a href="/search?q=<%= encodeURIComponent(item.query) %>" style="color: var(--color-teal); text-decoration: none; font-weight: 500;">
+                                Cari Ulang &rarr;
+                            </a>
+                        </td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    <% } %>
+</div>
+
+<%- include('layouts/footer') %>

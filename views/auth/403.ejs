@@ -1,0 +1,14 @@
+<%- include('../layouts/header', { pageTitle: '403 Akses Ditolak' }) %>
+
+<div style="max-width: 550px; margin: 3rem auto; text-align: center; background: white; padding: 2.5rem; border-radius: 8px; border: 1px solid #e2e8f0;">
+    <h1 style="color: #ef4444; font-size: 3rem; margin: 0;">403</h1>
+    <h2 style="color: var(--color-navy); margin: 0.5rem 0 1rem 0;">Akses Ditolak (Forbidden)</h2>
+    <p style="color: #64748b; margin-bottom: 1.5rem; line-height: 1.5;">
+        Anda tidak memiliki hak akses (Role-Based Access Control) untuk membuka halaman administrasi ini. Silakan masuk menggunakan akun Administrator.
+    </p>
+    <a href="/login" class="btn btn-primary" style="background: var(--color-teal); color: white; padding: 0.65rem 1.25rem; border-radius: 4px; text-decoration: none; font-weight: 600;">
+        Login sebagai Admin
+    </a>
+</div>
+
+<%- include('../layouts/footer') %>

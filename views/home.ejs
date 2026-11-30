@@ -1,0 +1,186 @@
+<%- include('layouts/header', { pageTitle: 'Beranda' }) %>
+
+<style>
+    .hero-container {
+        max-width: 900px;
+        margin: 2rem auto 3rem auto;
+        text-align: center;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .pill-badge {
+        display: inline-block;
+        background: #f0fdfa;
+        color: #0284c7;
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 0.35rem 1.1rem;
+        border-radius: 9999px;
+        border: 1px solid #e0f2fe;
+        margin-bottom: 1.25rem;
+    }
+    .main-title {
+        font-size: 2.35rem;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.25;
+        letter-spacing: -0.03em;
+        margin-bottom: 0.75rem;
+    }
+    .sub-title {
+        color: #64748b;
+        font-size: 1rem;
+        max-width: 620px;
+        margin: 0 auto 2.25rem auto;
+        line-height: 1.5;
+    }
+    .search-box-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 1.75rem 2rem;
+        box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+        margin-bottom: 3rem;
+        text-align: left;
+    }
+    .search-input-group {
+        display: flex;
+        gap: 0.75rem;
+        margin-bottom: 1.25rem;
+    }
+    .search-input {
+        flex: 1;
+        padding: 0.85rem 1.25rem;
+        font-size: 0.95rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        outline: none;
+        transition: border-color 0.2s;
+    }
+    .search-input:focus {
+        border-color: #2563eb;
+    }
+    .btn-search {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 0.85rem 1.75rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        white-space: nowrap;
+    }
+    .btn-search:hover {
+        background: #1d4ed8;
+    }
+    .example-queries-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        font-size: 0.8rem;
+    }
+    .example-tag {
+        background: #f0fdfa;
+        color: #0284c7;
+        padding: 0.25rem 0.65rem;
+        border-radius: 9999px;
+        border: 1px solid #e0f2fe;
+        text-decoration: none;
+        font-size: 0.78rem;
+        transition: all 0.15s ease;
+    }
+    .example-tag:hover {
+        background: #e0f2fe;
+        color: #0369a1;
+    }
+    .category-section-title {
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: #0f172a;
+        margin-bottom: 1rem;
+        text-align: center;
+    }
+    .category-pills {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+    }
+    .category-pill {
+        background: white;
+        border: 1px solid #e2e8f0;
+        color: #334155;
+        font-size: 0.85rem;
+        font-weight: 500;
+        padding: 0.45rem 1.15rem;
+        border-radius: 9999px;
+        text-decoration: none;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        transition: all 0.2s ease;
+    }
+    .category-pill:hover {
+        border-color: #cbd5e1;
+        background: #f8fafc;
+        color: #0f172a;
+    }
+</style>
+
+<div class="hero-container">
+    <!-- Badge Atas -->
+    <div class="pill-badge">
+        Evaluasi Temu Kembali Informasi (IR)
+    </div>
+
+    <!-- Judul Utama -->
+    <h1 class="main-title">
+        Sistem Temu Kembali Informasi Berbasis<br>Query Expansion
+    </h1>
+
+    <!-- Subjudul -->
+    <p class="sub-title">
+        Komparasi empiris relevansi pencarian dokumen Bahasa Indonesia antara <strong>Metode Original</strong> dan <strong>Ekspansi Sinonim</strong>.
+    </p>
+
+    <!-- Card Kotak Pencarian -->
+    <div class="search-box-card">
+        <form action="/search" method="GET">
+            <div class="search-input-group">
+                <input type="text" name="q" placeholder="Ketik kata kunci pencarian (mis. keamanan siber, pembelajaran mesin)..." 
+                       class="search-input" required autofocus>
+                <button type="submit" class="btn-search">
+                    Cari Dokumen
+                </button>
+            </div>
+        </form>
+
+        <!-- Contoh Kueri -->
+        <div class="example-queries-row">
+            <span style="color: #64748b; font-weight: 500;">Contoh Kueri:</span>
+            <a href="/search?q=analisis+sentimen+opini+publik+media+sosial" class="example-tag">analisis sentimen opini publik media sosial</a>
+            <a href="/search?q=kriptografi+enkripsi+komunikasi+rahasia" class="example-tag">kriptografi enkripsi komunikasi rahasia</a>
+            <a href="/search?q=pengembangan+perangkat+lunak+berbasis+kueri+basis+data" class="example-tag">pengembangan perangkat lunak berbasis kueri basis data</a>
+            <a href="/search?q=arsitektur+layanan+komputasi+awan" class="example-tag">arsitektur layanan komputasi awan</a>
+            <a href="/search?q=sistem+temu+kembali+informasi+cerdas" class="example-tag">sistem temu kembali informasi cerdas</a>
+        </div>
+    </div>
+
+    <!-- Jelajahi Berdasarkan Kategori Dokumen -->
+    <div>
+        <div class="category-section-title">
+            JELAJAHI BERDASARKAN KATEGORI DOKUMEN:
+        </div>
+        <div class="category-pills">
+            <a href="/search?q=Keamanan+Siber" class="category-pill">Keamanan Siber</a>
+            <a href="/search?q=Kecerdasan+Buatan" class="category-pill">Kecerdasan Buatan</a>
+            <a href="/search?q=Komputasi+Awan" class="category-pill">Komputasi Awan</a>
+            <a href="/search?q=Rekayasa+Perangkat+Lunak" class="category-pill">Rekayasa Perangkat Lunak</a>
+            <a href="/search?q=Umum" class="category-pill">Umum</a>
+        </div>
+    </div>
+</div>
+
+<%- include('layouts/footer') %>

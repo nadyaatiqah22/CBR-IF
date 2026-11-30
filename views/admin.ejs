@@ -1,0 +1,587 @@
+<%- include('layouts/header', { pageTitle: 'Panel Admin & Dashboard IR' }) %>
+
+<style>
+    .admin-wrapper {
+        display: flex;
+        gap: 1.5rem;
+        align-items: flex-start;
+        margin-top: 0.5rem;
+    }
+    .admin-sidebar {
+        width: 250px;
+        flex-shrink: 0;
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 0.75rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .admin-menu-item {
+        display: block;
+        width: 100%;
+        padding: 0.75rem 1rem;
+        margin-bottom: 0.25rem;
+        border-radius: 6px;
+        border: none;
+        background: transparent;
+        color: #475569;
+        font-size: 0.9rem;
+        font-weight: 500;
+        cursor: pointer;
+        text-align: left;
+        transition: all 0.2s ease;
+    }
+    .admin-menu-item:hover {
+        background: #f1f5f9;
+        color: var(--color-navy);
+    }
+    .admin-menu-item.active {
+        background: #f0fdfa;
+        color: var(--color-teal);
+        font-weight: 600;
+        border-left: 3px solid var(--color-teal);
+    }
+    .admin-content-area {
+        flex: 1;
+        min-width: 0;
+    }
+    .admin-tab-pane {
+        display: none;
+    }
+    .admin-tab-pane.active {
+        display: block;
+    }
+    @media (max-width: 768px) {
+        .admin-wrapper {
+            flex-direction: column;
+        }
+        .admin-sidebar {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="admin-wrapper">
+    <!-- ==============================================
+         SIDEBAR NAVIGASI PANEL ADMIN
+    =================================================== -->
+    <aside class="admin-sidebar no-print">
+        <div style="padding: 0.5rem 0.75rem 0.75rem 0.75rem; border-bottom: 1px solid #f1f5f9; margin-bottom: 0.5rem;">
+            <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; font-weight: 700;">
+                Menu Administrasi
+            </div>
+            <div style="font-weight: 700; color: var(--color-navy); font-size: 1.05rem;">
+                Panel Kontrol IR
+            </div>
+        </div>
+
+        <button type="button" class="admin-menu-item active" onclick="switchAdminTab('tab-dashboard', this)">
+            Dashboard Statistik
+        </button>
+        <button type="button" class="admin-menu-item" onclick="switchAdminTab('tab-documents', this)">
+            Kelola Dokumen
+        </button>
+        <button type="button" class="admin-menu-item" onclick="switchAdminTab('tab-synonyms', this)">
+            Kamus Sinonim
+        </button>
+        <button type="button" class="admin-menu-item" onclick="switchAdminTab('tab-ground-truth', this)">
+            Ground Truth
+        </button>
+        <button type="button" class="admin-menu-item" onclick="switchAdminTab('tab-experiments', this)">
+            Eksperimen IR (MAP)
+        </button>
+        <button type="button" class="admin-menu-item" onclick="switchAdminTab('tab-reports', this)">
+            Laporan & Ekspor
+        </button>
+        <button type="button" class="admin-menu-item" onclick="switchAdminTab('tab-users', this)">
+            Manajemen Akun
+        </button>
+
+        <div style="border-top: 1px solid #f1f5f9; margin-top: 0.75rem; padding-top: 0.75rem;">
+            <form action="/admin/reindex" method="POST" style="margin: 0;">
+                <input type="hidden" name="_csrf_token" value="<%= csrfToken %>">
+                <button type="submit" class="btn" style="width: 100%; background: #0284c7; color: white; border: none; padding: 0.55rem; border-radius: 4px; font-weight: 500; cursor: pointer; font-size: 0.8rem; text-align: center;">
+                    Bangun Ulang Indeks
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- ==============================================
+         AREA KONTEN MODUL PER TAB (PER FORM)
+    =================================================== -->
+    <section class="admin-content-area">
+
+        <% if (typeof success !== 'undefined' && success) { %>
+            <div style="background: #dcfce7; border-left: 4px solid #22c55e; color: #166534; padding: 0.75rem; border-radius: 4px; margin-bottom: 1.25rem; font-size: 0.9rem;">
+                <%= success %>
+            </div>
+        <% } %>
+
+        <% if (typeof error !== 'undefined' && error) { %>
+            <div style="background: #fee2e2; border-left: 4px solid #ef4444; color: #991b1b; padding: 0.75rem; border-radius: 4px; margin-bottom: 1.25rem; font-size: 0.9rem;">
+                <%= error %>
+            </div>
+        <% } %>
+
+        <!-- TAB 1: DASHBOARD STATISTIK -->
+        <div id="tab-dashboard" class="admin-tab-pane active">
+            <div class="card" style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                <h3 style="margin-top:0; color: var(--color-navy); margin-bottom: 0.25rem;">Dashboard Ringkasan Sistem</h3>
+                <p style="color: #64748b; margin: 0 0 1.25rem 0; font-size: 0.85rem;">Statistik data korpus, kamus sinonim, evaluasi ground truth, dan pengguna.</p>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 1.25rem; border-left: 4px solid var(--color-navy);">
+                        <div style="color: #64748b; font-size: 0.8rem; font-weight: 600; text-transform: uppercase;">Total Dokumen Korpus</div>
+                        <div style="color: var(--color-navy); font-size: 2rem; font-weight: 700; margin-top: 0.25rem;"><%= documents.length %></div>
+                        <div style="font-size: 0.75rem; color: #0284c7; margin-top: 0.25rem;">Terhubung Google Scholar</div>
+                    </div>
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 1.25rem; border-left: 4px solid var(--color-teal);">
+                        <div style="color: #64748b; font-size: 0.8rem; font-weight: 600; text-transform: uppercase;">Kamus Sinonim</div>
+                        <div style="color: var(--color-teal); font-size: 2rem; font-weight: 700; margin-top: 0.25rem;"><%= synonyms.length %></div>
+                        <div style="font-size: 0.75rem; color: #64748b; margin-top: 0.25rem;">Grup Kata Utama</div>
+                    </div>
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 1.25rem; border-left: 4px solid #d97706;">
+                        <div style="color: #64748b; font-size: 0.8rem; font-weight: 600; text-transform: uppercase;">Ground Truth</div>
+                        <div style="color: #d97706; font-size: 2rem; font-weight: 700; margin-top: 0.25rem;"><%= groundTruth.length %></div>
+                        <div style="font-size: 0.75rem; color: #64748b; margin-top: 0.25rem;">Pasangan Kueri - Dokumen</div>
+                    </div>
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 1.25rem; border-left: 4px solid #7c3aed;">
+                        <div style="color: #64748b; font-size: 0.8rem; font-weight: 600; text-transform: uppercase;">Akun Pengguna</div>
+                        <div style="color: #7c3aed; font-size: 2rem; font-weight: 700; margin-top: 0.25rem;"><%= users.length %></div>
+                        <div style="font-size: 0.75rem; color: #64748b; margin-top: 0.25rem;">User & Admin</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ringkasan Performa Terakhir -->
+            <div class="card" style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.5rem;">
+                <h4 style="margin-top:0; color: var(--color-navy);">Perbandingan Rata-rata MAP Terakhir</h4>
+                <% if (experiments.length > 0 && averages) { %>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem;">
+                        <div style="background: #f1f5f9; padding: 1rem; border-radius: 6px; text-align: center;">
+                            <div style="font-size: 0.85rem; color: #64748b;">Metode A (Original Query)</div>
+                            <div style="font-size: 1.6rem; font-weight: 700; color: var(--color-navy); margin-top: 0.25rem;">
+                                MAP: <%= averages.a.average_precision %>
+                            </div>
+                            <div style="font-size: 0.75rem; color: #64748b;">Avg P@K: <%= averages.a.precision_k %> | Avg R@K: <%= averages.a.recall_k %></div>
+                        </div>
+                        <div style="background: #f0fdfa; border: 1px solid #99f6e4; padding: 1rem; border-radius: 6px; text-align: center;">
+                            <div style="font-size: 0.85rem; color: #0f766e; font-weight: 600;">Metode B (Query Expansion)</div>
+                            <div style="font-size: 1.6rem; font-weight: 700; color: var(--color-teal); margin-top: 0.25rem;">
+                                MAP: <%= averages.b.average_precision %>
+                            </div>
+                            <div style="font-size: 0.75rem; color: #0f766e;">Avg P@K: <%= averages.b.precision_k %> | Avg R@K: <%= averages.b.recall_k %></div>
+                        </div>
+                    </div>
+                <% } else { %>
+                    <p style="color: #64748b; font-size: 0.9rem; margin-top: 0.5rem;">Belum ada data evaluasi eksperimen. Jalankan pengujian di menu <strong>Eksperimen IR</strong>.</p>
+                <% } %>
+            </div>
+        </div>
+
+        <!-- TAB 2: KELOLA DOKUMEN & IMPOR CSV -->
+        <div id="tab-documents" class="admin-tab-pane">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                <!-- Form Input Manual -->
+                <div class="card" style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem;">
+                    <h4 style="margin-top:0; color: var(--color-navy);">Tambah Dokumen Manual</h4>
+                    <form action="/admin/documents" method="POST">
+                        <input type="hidden" name="_csrf_token" value="<%= csrfToken %>">
+                        <div style="margin-bottom: 0.6rem;">
+                            <label style="display:block; font-size: 0.8rem; font-weight:600; margin-bottom:0.2rem;">Judul Dokumen</label>
+                            <input type="text" name="title" required class="form-control" style="width:100%; padding:0.45rem; border:1px solid #cbd5e1; border-radius:4px;">
+                        </div>
+                        <div style="margin-bottom: 0.6rem;">
+                            <label style="display:block; font-size: 0.8rem; font-weight:600; margin-bottom:0.2rem;">Kategori</label>
+                            <input type="text" name="category" placeholder="Contoh: Keamanan Siber" class="form-control" style="width:100%; padding:0.45rem; border:1px solid #cbd5e1; border-radius:4px;">
+                        </div>
+                        <div style="margin-bottom: 0.6rem;">
+                            <label style="display:block; font-size: 0.8rem; font-weight:600; margin-bottom:0.2rem;">URL Sumber (Google Scholar)</label>
+                            <input type="url" name="url" placeholder="https://scholar.google.com/..." class="form-control" style="width:100%; padding:0.45rem; border:1px solid #cbd5e1; border-radius:4px;">
+                        </div>
+                        <div style="margin-bottom: 0.75rem;">
+                            <label style="display:block; font-size: 0.8rem; font-weight:600; margin-bottom:0.2rem;">Isi / Abstrak Dokumen</label>
+                            <textarea name="content" rows="3" required class="form-control" style="width:100%; padding:0.45rem; border:1px solid #cbd5e1; border-radius:4px;"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="background:var(--color-navy); color:white; border:none; padding:0.5rem; border-radius:4px; cursor:pointer; width:100%;">
+                            Simpan Dokumen
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Form Upload CSV -->
+                <div class="card" style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem;">
+                    <h4 style="margin-top:0; color: #0284c7;">Impor Dokumen Massal via CSV</h4>
+                    <p style="font-size: 0.85rem; color: #64748b; line-height: 1.4;">
+                        Unggah berkas <code>.csv</code> dengan kolom header: <br>
+                        <code>judul, isi, kategori, sumber_url</code>
+                    </p>
+                    <form action="/admin/documents/import-csv" method="POST" enctype="multipart/form-data" style="margin-top: 1rem;">
+                        <input type="hidden" name="_csrf_token" value="<%= csrfToken %>">
+                        <div style="margin-bottom: 1rem; border: 2px dashed #cbd5e1; padding: 1.5rem; border-radius: 6px; text-align: center;">
+                            <input type="file" name="csv_file" accept=".csv" required style="font-size: 0.85rem;">
+                        </div>
+                        <button type="submit" style="background: #0284c7; color: white; border: none; padding: 0.6rem; border-radius: 4px; cursor: pointer; font-weight: 500; width: 100%;">
+                            Upload & Impor Dokumen
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tabel Dokumen -->
+            <div class="card" style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem;">
+                <h4 style="margin-top:0; color:var(--color-navy);">Koleksi Dokumen Korpus (<%= documents.length %> Dokumen)</h4>
+                <table style="width:100%; border-collapse: collapse; margin-top: 0.75rem; font-size:0.85rem;">
+                    <thead>
+                        <tr style="border-bottom: 2px solid #e2e8f0; text-align:left; color:#475569;">
+                            <th style="padding:0.5rem;">No</th>
+                            <th style="padding:0.5rem;">Judul Dokumen</th>
+                            <th style="padding:0.5rem;">Kategori</th>
+                            <th style="padding:0.5rem;">Sumber</th>
+                            <th style="padding:0.5rem; text-align:right;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% documents.slice(0, 30).forEach((d, idx) => { %>
+                            <tr style="border-bottom: 1px solid #f1f5f9;">
+                                <td style="padding:0.5rem;"><%= idx + 1 %></td>
+                                <td style="padding:0.5rem; font-weight:600;"><%= d.title %></td>
+                                <td style="padding:0.5rem;"><%= d.category || 'Umum' %></td>
+                                <td style="padding:0.5rem;">
+                                    <% if (d.url) { %>
+                                        <a href="<%= d.url %>" target="_blank" style="color:#0284c7; text-decoration:none;">Google Scholar</a>
+                                    <% } else { %> - <% } %>
+                                </td>
+                                <td style="padding:0.5rem; text-align:right;">
+                                    <a href="/documents/<%= d.id %>" style="color:var(--color-teal); text-decoration:none; font-weight:500;">Detail &rarr;</a>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+                <% if (documents.length > 30) { %>
+                    <p style="text-align:center; font-size:0.8rem; color:#64748b; margin-top:0.75rem;">Menampilkan 30 dari <%= documents.length %> dokumen.</p>
+                <% } %>
+            </div>
+        </div>
+
+        <!-- TAB 3: KAMUS SINONIM -->
+        <div id="tab-synonyms" class="admin-tab-pane">
+            <div style="display: grid; grid-template-columns: 350px 1fr; gap: 1.5rem;">
+                <div class="card" style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem;">
+                    <h4 style="margin-top:0; color: var(--color-teal);">Tambah Grup Kata Utama</h4>
+                    <form action="/admin/synonyms" method="POST">
+                        <input type="hidden" name="_csrf_token" value="<%= csrfToken %>">
+                        <div style="margin-bottom: 0.6rem;">
+                            <label style="display:block; font-size: 0.8rem; font-weight:600; margin-bottom:0.2rem;">Kata Utama</label>
+                            <input type="text" name="main" placeholder="Contoh: pembelajaran mesin" required class="form-control" style="width:100%; padding:0.45rem; border:1px solid #cbd5e1; border-radius:4px;">
+                        </div>
+                        <div style="margin-bottom: 0.75rem;">
+                            <label style="display:block; font-size: 0.8rem; font-weight:600; margin-bottom:0.2rem;">Daftar Sinonim (Pisahkan dengan koma)</label>
+                            <textarea name="synonyms" rows="3" placeholder="machine learning, ml, deep learning" required class="form-control" style="width:100%; padding:0.45rem; border:1px solid #cbd5e1; border-radius:4px;"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="background:var(--color-teal); color:white; border:none; padding:0.5rem; border-radius:4px; cursor:pointer; width:100%;">
+                            Simpan Grup Sinonim
+                        </button>
+                    </form>
+                </div>
+
+                <div class="card" style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem;">
+                    <h4 style="margin-top:0; color: var(--color-navy);">Daftar Kamus Sinonim Aktif (<%= synonyms.length %> Grup)</h4>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 0.75rem;">
+                        <thead>
+                            <tr style="border-bottom: 2px solid #e2e8f0; text-align: left; color: #475569;">
+                                <th style="padding: 0.5rem;">No</th>
+                                <th style="padding: 0.5rem;">Kata Utama</th>
+                                <th style="padding: 0.5rem;">Padanan Sinonim</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% synonyms.forEach((s, idx) => { %>
+                                <tr style="border-bottom: 1px solid #f1f5f9;">
+                                    <td style="padding: 0.5rem;"><%= idx + 1 %></td>
+                                    <td style="padding: 0.5rem; font-weight: 600; color: var(--color-navy);"><%= s.main %></td>
+                                    <td style="padding: 0.5rem;">
+                                        <% (s.synonyms || []).forEach(syn => { %>
+                                            <span style="display: inline-block; background: #ccfbf1; color: #0f766e; padding: 0.15rem 0.4rem; border-radius: 3px; font-size: 0.75rem; margin: 0.1rem;">
+                                                <%= syn %>
+                                            </span>
+                                        <% }) %>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: GROUND TRUTH -->
+        <div id="tab-ground-truth" class="admin-tab-pane">
+            <div style="display: grid; grid-template-columns: 350px 1fr; gap: 1.5rem;">
+                <div class="card" style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem;">
+                    <h4 style="margin-top:0; color: #d97706;">Pelabelan Ground Truth</h4>
+                    <form action="/admin/ground-truth" method="POST">
+                        <input type="hidden" name="_csrf_token" value="<%= csrfToken %>">
+                        <div style="margin-bottom: 0.6rem;">
+                            <label style="display:block; font-size: 0.8rem; font-weight:600; margin-bottom:0.2rem;">Kueri Pengujian</label>
+                            <input type="text" name="query" placeholder="Contoh: keamanan siber" required class="form-control" style="width:100%; padding:0.45rem; border:1px solid #cbd5e1; border-radius:4px;">
+                        </div>
+                        <div style="margin-bottom: 0.6rem;">
+                            <label style="display:block; font-size: 0.8rem; font-weight:600; margin-bottom:0.2rem;">Pilih Dokumen Korpus</label>
+                            <select name="doc_id" required class="form-control" style="width:100%; padding:0.45rem; border:1px solid #cbd5e1; border-radius:4px; font-size:0.75rem;">
+                                <% documents.slice(0, 50).forEach(d => { %>
+                                    <option value="<%= d.id %>"><%= d.title.substring(0, 45) %>...</option>
+                                <% }) %>
+                            </select>
+                        </div>
+                        <div style="margin-bottom: 0.75rem;">
+                            <label style="display:block; font-size: 0.8rem; font-weight:600; margin-bottom:0.2rem;">Label Relevansi</label>
+                            <select name="is_relevant" class="form-control" style="width:100%; padding:0.45rem; border:1px solid #cbd5e1; border-radius:4px;">
+                                <option value="1">1 – Relevan</option>
+                                <option value="0">0 – Tidak Relevan</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="background:#d97706; color:white; border:none; padding:0.5rem; border-radius:4px; cursor:pointer; width:100%;">
+                            Simpan Label Ground Truth
+                        </button>
+                    </form>
+                </div>
+
+                <div class="card" style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem;">
+                    <h4 style="margin-top:0; color: var(--color-navy);">Daftar Pasangan Ground Truth Tersimpan (<%= groundTruth.length %>)</h4>
+                    <% if (groundTruth.length === 0) { %>
+                        <p style="color: #64748b; font-size: 0.85rem; margin-top: 0.5rem;">Belum ada label ground truth manual. Gunakan form di sebelah kiri untuk melabeli kueri terhadap dokumen.</p>
+                    <% } else { %>
+                        <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 0.75rem;">
+                            <thead>
+                                <tr style="border-bottom: 2px solid #e2e8f0; text-align: left; color: #475569;">
+                                    <th style="padding: 0.5rem;">No</th>
+                                    <th style="padding: 0.5rem;">Kueri</th>
+                                    <th style="padding: 0.5rem;">Doc ID</th>
+                                    <th style="padding: 0.5rem;">Relevansi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% groundTruth.forEach((gt, idx) => { %>
+                                    <tr style="border-bottom: 1px solid #f1f5f9;">
+                                        <td style="padding: 0.5rem;"><%= idx + 1 %></td>
+                                        <td style="padding: 0.5rem; font-weight: 500;"><%= gt.query %></td>
+                                        <td style="padding: 0.5rem; font-family: monospace;"><%= gt.doc_id %></td>
+                                        <td style="padding: 0.5rem;">
+                                            <% if (gt.is_relevant === 1) { %>
+                                                <span style="background: #dcfce7; color: #166534; padding: 0.15rem 0.4rem; border-radius: 3px; font-weight: 600; font-size: 0.75rem;">1 (Relevan)</span>
+                                            <% } else { %>
+                                                <span style="background: #fee2e2; color: #991b1b; padding: 0.15rem 0.4rem; border-radius: 3px; font-weight: 600; font-size: 0.75rem;">0 (Tidak)</span>
+                                            <% } %>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            </tbody>
+                        </table>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: EKSPERIMEN IR (MAP & nDCG) -->
+        <div id="tab-experiments" class="admin-tab-pane">
+            <div class="card" style="background: white; border: 1px solid #cbd5e1; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                <h3 style="margin-top:0; color: var(--color-navy); margin-bottom: 0.25rem;">Uji Eksperimen Evaluasi IR (Cutoff K = <%= k %>)</h3>
+                <p style="color: #64748b; font-size: 0.85rem; margin: 0 0 1rem 0;">Jalankan evaluasi komparatif antara Metode A (Original Query) vs Metode B (Synonym Query Expansion).</p>
+
+                <form action="/admin/experiments/run" method="POST" style="display: flex; gap: 0.5rem; margin-bottom: 1.25rem;">
+                    <input type="hidden" name="_csrf_token" value="<%= csrfToken %>">
+                    <input type="text" name="query" placeholder="Ketik kueri uji untuk dievaluasi (contoh: keamanan siber, pembelajaran mesin)..." required style="flex: 1; padding: 0.55rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 4px;">
+                    <input type="number" name="k" value="<%= k %>" min="1" max="50" style="width: 80px; padding: 0.55rem; border: 1px solid #cbd5e1; border-radius: 4px;" title="Cutoff K">
+                    <button type="submit" style="background: var(--color-teal); color: white; border: none; padding: 0.55rem 1.25rem; border-radius: 4px; cursor: pointer; font-weight: 600;">
+                        Jalankan Evaluasi
+                    </button>
+                </form>
+
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
+                    <thead>
+                        <tr style="background: #f1f5f9; border-bottom: 2px solid #cbd5e1; text-align: center; color: #334155;">
+                            <th style="padding: 0.6rem; text-align: left;">Kueri Uji</th>
+                            <th style="padding: 0.6rem;">Metode</th>
+                            <th style="padding: 0.6rem;">P@<%= k %></th>
+                            <th style="padding: 0.6rem;">R@<%= k %></th>
+                            <th style="padding: 0.6rem;">F1@<%= k %></th>
+                            <th style="padding: 0.6rem;">Avg Precision (AP)</th>
+                            <th style="padding: 0.6rem;">nDCG@<%= k %></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (!experiments || experiments.length === 0) { %>
+                            <tr>
+                                <td colspan="7" style="padding: 1.25rem; text-align: center; color: #64748b;">
+                                    Belum ada pengujian kueri yang dijalankan.
+                                </td>
+                            </tr>
+                        <% } else { %>
+                            <% experiments.forEach(exp => { %>
+                                <tr style="border-bottom: 1px solid #e2e8f0;">
+                                    <td rowspan="2" style="padding: 0.6rem; font-weight: 600; vertical-align: middle; border-right: 1px solid #e2e8f0;"><%= exp.query %></td>
+                                    <td style="padding: 0.5rem; color: var(--color-navy); font-weight: 500;">Metode A (Original)</td>
+                                    <td style="padding: 0.5rem; text-align: center;"><%= exp.method_a.precision_k %></td>
+                                    <td style="padding: 0.5rem; text-align: center;"><%= exp.method_a.recall_k %></td>
+                                    <td style="padding: 0.5rem; text-align: center;"><%= exp.method_a.f1_k %></td>
+                                    <td style="padding: 0.5rem; text-align: center; font-weight: 600;"><%= exp.method_a.average_precision %></td>
+                                    <td style="padding: 0.5rem; text-align: center;"><%= exp.method_a.ndcg_k %></td>
+                                </tr>
+                                <tr style="border-bottom: 2px solid #cbd5e1; background: #f0fdfa;">
+                                    <td style="padding: 0.5rem; color: var(--color-teal); font-weight: 600;">Metode B (Expanded)</td>
+                                    <td style="padding: 0.5rem; text-align: center; font-weight: 600;"><%= exp.method_b.precision_k %></td>
+                                    <td style="padding: 0.5rem; text-align: center; font-weight: 600;"><%= exp.method_b.recall_k %></td>
+                                    <td style="padding: 0.5rem; text-align: center; font-weight: 600;"><%= exp.method_b.f1_k %></td>
+                                    <td style="padding: 0.5rem; text-align: center; font-weight: 700; color: #0f766e;"><%= exp.method_b.average_precision %></td>
+                                    <td style="padding: 0.5rem; text-align: center; font-weight: 600;"><%= exp.method_b.ndcg_k %></td>
+                                </tr>
+                            <% }) %>
+                        <% } %>
+                    </tbody>
+                    <% if (averages && experiments.length > 0) { %>
+                        <tfoot>
+                            <tr style="background: #e2e8f0; font-weight: bold; border-top: 2px solid #94a3b8;">
+                                <td style="padding: 0.6rem;" colspan="2">RATA-RATA & MAP (Metode A):</td>
+                                <td style="padding: 0.6rem; text-align: center;"><%= averages.a.precision_k %></td>
+                                <td style="padding: 0.6rem; text-align: center;"><%= averages.a.recall_k %></td>
+                                <td style="padding: 0.6rem; text-align: center;"><%= averages.a.f1_k %></td>
+                                <td style="padding: 0.6rem; text-align: center; color: var(--color-navy);">MAP: <%= averages.a.average_precision %></td>
+                                <td style="padding: 0.6rem; text-align: center;"><%= averages.a.ndcg_k %></td>
+                            </tr>
+                            <tr style="background: #ccfbf1; font-weight: bold; color: #0f766e;">
+                                <td style="padding: 0.6rem;" colspan="2">RATA-RATA & MAP (Metode B - Query Expansion):</td>
+                                <td style="padding: 0.6rem; text-align: center;"><%= averages.b.precision_k %></td>
+                                <td style="padding: 0.6rem; text-align: center;"><%= averages.b.recall_k %></td>
+                                <td style="padding: 0.6rem; text-align: center;"><%= averages.b.f1_k %></td>
+                                <td style="padding: 0.6rem; text-align: center; font-size: 0.95rem;">MAP: <%= averages.b.average_precision %></td>
+                                <td style="padding: 0.6rem; text-align: center;"><%= averages.b.ndcg_k %></td>
+                            </tr>
+                        </tfoot>
+                    <% } %>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 6: LAPORAN & EKSPOR CSV / PDF -->
+        <div id="tab-reports" class="admin-tab-pane">
+            <div class="card" style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+                    <div>
+                        <h3 style="margin: 0; color: var(--color-navy);">Laporan Evaluasi & Ekspor Hasil</h3>
+                        <p style="color: #64748b; margin: 0.25rem 0 0 0; font-size: 0.85rem;">Unduh hasil perbandingan metode dalam format CSV atau cetak PDF langsung.</p>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;" class="no-print">
+                        <a href="/admin/experiments/export-csv" class="btn" style="background: #15803d; color: white; padding: 0.5rem 1rem; border-radius: 4px; text-decoration: none; font-size: 0.85rem; font-weight: 500;">
+                            Unduh Berkas CSV (Excel)
+                        </a>
+                        <button type="button" onclick="window.print()" class="btn" style="background: #475569; color: white; border: none; padding: 0.5rem 1rem; border-radius: 4px; font-size: 0.85rem; font-weight: 500; cursor: pointer;">
+                            Cetak / Simpan ke PDF
+                        </button>
+                    </div>
+                </div>
+
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 1.25rem;">
+                    <h4 style="margin-top:0; color: var(--color-navy);">Keterangan Format Ekspor:</h4>
+                    <ul style="color: #475569; font-size: 0.85rem; line-height: 1.6; margin-bottom: 0;">
+                        <li><strong>Format CSV:</strong> Berkas berekstensi <code>.csv</code> dikodekan dengan <strong>UTF-8 BOM</strong> sehingga karakter bahasa Indonesia dan desimal dapat langsung dibaca dengan baik oleh Microsoft Excel maupun Google Sheets.</li>
+                        <li><strong>Format PDF:</strong> Menghasilkan layout A4 ramah print dialog browser (`window.print()`) yang secara otomatis menyembunyikan sidebar navigasi, header formulir, dan tombol aksi.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 7: MANAJEMEN AKUN PENGGUNA -->
+        <div id="tab-users" class="admin-tab-pane">
+            <div class="card" style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.5rem;">
+                <h3 style="margin-top:0; color: #7c3aed;">Manajemen Akun Pengguna (<%= users.length %> Pengguna)</h3>
+                <p style="color: #64748b; font-size: 0.85rem; margin: 0 0 1rem 0;">Admin memiliki hak penuh untuk mengubah hak akses (role) dan menghapus akun pengguna.</p>
+
+                <table style="width:100%; border-collapse: collapse; font-size:0.85rem;">
+                    <thead>
+                        <tr style="border-bottom: 2px solid #e2e8f0; text-align:left; color:#475569;">
+                            <th style="padding:0.6rem;">No</th>
+                            <th style="padding:0.6rem;">Username</th>
+                            <th style="padding:0.6rem;">Nama Lengkap</th>
+                            <th style="padding:0.6rem;">Email</th>
+                            <th style="padding:0.6rem;">Role Saat Ini</th>
+                            <th style="padding:0.6rem; text-align:right;">Ubah Role / Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% users.forEach((u, idx) => { %>
+                            <tr style="border-bottom: 1px solid #f1f5f9;">
+                                <td style="padding:0.6rem;"><%= idx + 1 %></td>
+                                <td style="padding:0.6rem; font-weight:600; color: var(--color-navy);"><%= u.username %></td>
+                                <td style="padding:0.6rem;"><%= u.nama_lengkap %></td>
+                                <td style="padding:0.6rem; color:#64748b;"><%= u.email %></td>
+                                <td style="padding:0.6rem;">
+                                    <% if (u.role === 'admin') { %>
+                                        <span style="font-size:0.75rem; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight:600; background:#ede9fe; color:#6d28d9; border: 1px solid #ddd6fe;">
+                                            admin
+                                        </span>
+                                    <% } else { %>
+                                        <span style="font-size:0.75rem; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight:600; background:#f1f5f9; color:#475569; border: 1px solid #e2e8f0;">
+                                            user
+                                        </span>
+                                    <% } %>
+                                </td>
+                                <td style="padding:0.6rem; text-align:right;">
+                                    <div style="display: inline-flex; align-items: center; gap: 0.5rem; justify-content: flex-end;">
+                                        <!-- Form Ubah Role -->
+                                        <form action="/admin/users/update-role" method="POST" style="margin: 0; display: inline-flex; align-items: center; gap: 0.35rem;">
+                                            <input type="hidden" name="_csrf_token" value="<%= csrfToken %>">
+                                            <input type="hidden" name="username" value="<%= u.username %>">
+                                            <input type="hidden" name="user_id" value="<%= u.id || '' %>">
+                                            <select name="new_role" onchange="this.form.submit()" style="font-size: 0.75rem; padding: 0.25rem 0.5rem; border-radius: 4px; border: 1px solid #cbd5e1; background: white; cursor: pointer;">
+                                                <option value="user" <%= u.role === 'user' ? 'selected' : '' %>>Role: User</option>
+                                                <option value="admin" <%= u.role === 'admin' ? 'selected' : '' %>>Role: Admin</option>
+                                            </select>
+                                        </form>
+
+                                        <!-- Form Hapus Akun -->
+                                        <% if (typeof user !== 'undefined' && user && user.username.toLowerCase() !== u.username.toLowerCase()) { %>
+                                            <form action="/admin/users/delete" method="POST" style="margin: 0;" onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun <%= u.username %>?');">
+                                                <input type="hidden" name="_csrf_token" value="<%= csrfToken %>">
+                                                <input type="hidden" name="username" value="<%= u.username %>">
+                                                <input type="hidden" name="user_id" value="<%= u.id || '' %>">
+                                                <button type="submit" style="background: #fee2e2; border: 1px solid #fca5a5; color: #b91c1c; font-size: 0.75rem; padding: 0.25rem 0.6rem; border-radius: 4px; cursor: pointer; font-weight: 500;">
+                                                    Hapus
+                                                </button>
+                                            </form>
+                                        <% } else { %>
+                                            <span style="font-size: 0.75rem; color: #94a3b8; font-style: italic;">Akun Anda</span>
+                                        <% } %>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+</div>
+
+<script>
+    function switchAdminTab(tabId, el) {
+        document.querySelectorAll('.admin-tab-pane').forEach(function(pane) {
+            pane.classList.remove('active');
+        });
+        document.querySelectorAll('.admin-menu-item').forEach(function(btn) {
+            btn.classList.remove('active');
+        });
+        var target = document.getElementById(tabId);
+        if (target) {
+            target.classList.add('active');
+        }
+        if (el) {
+            el.classList.add('active');
+        }
+    }
+</script>
+
+<%- include('layouts/footer') %>

@@ -1,0 +1,50 @@
+<%- include('../layouts/header', { pageTitle: 'Pendaftaran Akun' }) %>
+
+<div style="max-width: 450px; margin: 2rem auto; background: white; padding: 2rem; border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">
+    <h2 style="color: var(--color-navy); margin-top: 0; margin-bottom: 1rem; text-align: center;">Registrasi Pengguna Baru</h2>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+        <div style="background: #fee2e2; border-left: 4px solid #ef4444; color: #991b1b; padding: 0.75rem; border-radius: 4px; margin-bottom: 1rem; font-size: 0.9rem;">
+            <%= error %>
+        </div>
+    <% } %>
+
+    <form action="/register" method="POST">
+        <input type="hidden" name="_csrf_token" value="<%= csrfToken %>">
+
+        <div style="margin-bottom: 0.85rem;">
+            <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.25rem;">Nama Lengkap</label>
+            <input type="text" name="nama_lengkap" class="form-control" style="width: 100%; padding: 0.65rem; border: 1px solid #cbd5e1; border-radius: 4px;" required placeholder="Contoh: Budi Santoso">
+        </div>
+        
+        <div style="margin-bottom: 0.85rem;">
+            <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.25rem;">Username</label>
+            <input type="text" name="username" class="form-control" style="width: 100%; padding: 0.65rem; border: 1px solid #cbd5e1; border-radius: 4px;" required placeholder="Contoh: budi123">
+        </div>
+
+        <div style="margin-bottom: 0.85rem;">
+            <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.25rem;">Email</label>
+            <input type="email" name="email" class="form-control" style="width: 100%; padding: 0.65rem; border: 1px solid #cbd5e1; border-radius: 4px;" required placeholder="budi@example.com">
+        </div>
+
+        <div style="margin-bottom: 0.85rem;">
+            <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.25rem;">Password (min. 6 karakter)</label>
+            <input type="password" name="password" minlength="6" class="form-control" style="width: 100%; padding: 0.65rem; border: 1px solid #cbd5e1; border-radius: 4px;" required>
+        </div>
+
+        <div style="margin-bottom: 1.25rem;">
+            <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.25rem;">Konfirmasi Password</label>
+            <input type="password" name="password_confirmation" minlength="6" class="form-control" style="width: 100%; padding: 0.65rem; border: 1px solid #cbd5e1; border-radius: 4px;" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.75rem; background: var(--color-teal); color: white; border: none; border-radius: 4px; font-weight: 600; cursor: pointer;">
+            Daftar Sekarang
+        </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 1rem; font-size: 0.85rem; color: #64748b;">
+        Sudah memiliki akun? <a href="/login" style="color: var(--color-teal); font-weight: 600; text-decoration: none;">Masuk di sini</a>
+    </div>
+</div>
+
+<%- include('../layouts/footer') %>

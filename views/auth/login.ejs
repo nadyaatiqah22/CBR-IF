@@ -1,0 +1,53 @@
+<%- include('../layouts/header', { pageTitle: 'Masuk / Login' }) %>
+
+    <div
+        style="max-width: 420px; margin: 2rem auto; background: white; padding: 2rem; border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">
+        <h2 style="color: var(--color-navy); margin-top: 0; margin-bottom: 1rem; text-align: center;">Masuk ke Akun</h2>
+
+        <% if (typeof error !=='undefined' && error) { %>
+            <div
+                style="background: #fee2e2; border-left: 4px solid #ef4444; color: #991b1b; padding: 0.75rem; border-radius: 4px; margin-bottom: 1rem; font-size: 0.9rem;">
+                <%= error %>
+            </div>
+            <% } %>
+
+                <% if (typeof success !=='undefined' && success) { %>
+                    <div
+                        style="background: #dcfce7; border-left: 4px solid #22c55e; color: #166534; padding: 0.75rem; border-radius: 4px; margin-bottom: 1rem; font-size: 0.9rem;">
+                        <%= success %>
+                    </div>
+                    <% } %>
+
+                        <form action="/login" method="POST">
+                            <input type="hidden" name="_csrf_token" value="<%= csrfToken %>">
+
+                            <div style="margin-bottom: 1rem;">
+                                <label
+                                    style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.25rem;">Username</label>
+                                <input type="text" name="username" class="form-control"
+                                    style="width: 100%; padding: 0.65rem; border: 1px solid #cbd5e1; border-radius: 4px;"
+                                    required placeholder="Contoh: budi">
+                            </div>
+
+                            <div style="margin-bottom: 1.25rem;">
+                                <label
+                                    style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.25rem;">Password</label>
+                                <input type="password" name="password" class="form-control"
+                                    style="width: 100%; padding: 0.65rem; border: 1px solid #cbd5e1; border-radius: 4px;"
+                                    required placeholder="Contoh: budi123">
+                            </div>
+
+                            <button type="submit" class="btn btn-primary"
+                                style="width: 100%; padding: 0.75rem; background: var(--color-teal); color: white; border: none; border-radius: 4px; font-weight: 600; cursor: pointer;">
+                                Masuk
+                            </button>
+                        </form>
+
+                        <div style="text-align: center; margin-top: 1rem; font-size: 0.85rem; color: #64748b;">
+                            Belum punya akun? <a href="/register"
+                                style="color: var(--color-teal); font-weight: 600; text-decoration: none;">Daftar di
+                                sini</a>
+                        </div>
+    </div>
+
+    <%- include('../layouts/footer') %>

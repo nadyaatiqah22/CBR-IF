@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        <%= typeof pageTitle !=='undefined' ? pageTitle + ' – ' : '' %>IR Query Expansion
+    </title>
+    <link rel="stylesheet" href="/assets/css/app.css">
+    <style>
+        @media print {
+
+            .navbar,
+            .footer,
+            .btn,
+            .no-print,
+            form {
+                display: none !important;
+            }
+
+            body {
+                background: white !important;
+                color: black !important;
+            }
+
+            .card {
+                border: 1px solid #ccc !important;
+                box-shadow: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="/" class="navbar-brand"
+                style="text-decoration:none; display:flex; align-items:center; gap:0.5rem;">
+                <span
+                    style="font-weight: 800; font-size: 1.35rem; color: #0f172a; letter-spacing: -0.02em;">CBF-IR</span>
+                <span
+                    style="background: #e6fffa; color: #0d9488; font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 9999px; border: 1px solid #99f6e4;">
+                    Query Expansion
+                </span>
+            </a>
+            <ul class="navbar-nav">
+                <li><a href="/" class="nav-link">Beranda</a></li>
+                <li><a href="/search" class="nav-link">Pencarian IR</a></li>
+                <% if (typeof user !=='undefined' && user) { %>
+                    <li><a href="/history" class="nav-link">Riwayat</a></li>
+                    <% if (user.role==='admin' ) { %>
+                        <li><a href="/admin" class="nav-link" style="color:var(--color-teal);font-weight:600;">Panel
+                                Admin</a></li>
+                        <% } %>
+                            <li><span class="nav-link" style="color: #475569; font-weight: 500;">Halo, <strong>
+                                        <%= user.username %>
+                                    </strong> (<%= user.role %>)</span></li>
+                            <li>
+                                <form action="/logout" method="POST" style="display:inline;">
+                                    <input type="hidden" name="_csrf_token"
+                                        value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                                    <button type="submit" class="btn"
+                                        style="padding:0.4rem 0.85rem; border:1px solid #f87171; background:#fef2f2; color:#dc2626; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.85rem; transition: all 0.2s ease;">
+                                        Keluar
+                                    </button>
+                                </form>
+                            </li>
+                            <% } else { %>
+                                <li><a href="/login" class="nav-link">Masuk</a></li>
+                                <li><a href="/register" class="btn btn-primary"
+                                        style="padding:0.35rem 0.85rem; background:var(--color-teal); color:white; text-decoration:none; border-radius:4px;">Daftar</a>
+                                </li>
+                                <% } %>
+            </ul>
+        </div>
+    </nav>
+
+    <main style="flex:1;">
+        <div class="container" style="padding-top:1.5rem; padding-bottom:2rem;">

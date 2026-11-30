@@ -1,0 +1,68 @@
+<%- include('layouts/header', { pageTitle: 'Detail Dokumen Korpus' }) %>
+
+<div style="margin-bottom: 1rem;">
+    <a href="javascript:history.back()" style="color: var(--color-teal); text-decoration: none; font-weight: 500;">&larr; Kembali ke Hasil Pencarian</a>
+</div>
+
+<div class="card" style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 2rem; margin-bottom: 1.5rem;">
+    <span style="background: #e0f2fe; color: #0369a1; padding: 0.25rem 0.6rem; border-radius: 4px; font-size: 0.8rem; font-weight: 600;">
+        <%= document.category || 'Informatika & Ilmu Komputer' %>
+    </span>
+    
+    <h1 style="color: var(--color-navy); font-size: 1.6rem; margin: 0.75rem 0 0.5rem 0;"><%= document.title %></h1>
+    
+    <% if (document.url) { %>
+        <div style="margin-bottom: 1.25rem;">
+            <a href="<%= document.url %>" target="_blank" rel="noopener noreferrer" style="color: #0284c7; text-decoration: none; font-size: 0.9rem; font-weight: 500;">
+                🎓 Buka Sumber Dokumen di Google Scholar &rarr;
+            </a>
+        </div>
+    <% } %>
+
+    <div style="border-top: 1px solid #f1f5f9; padding-top: 1rem; margin-top: 1rem;">
+        <h3 style="color: var(--color-navy); font-size: 1.1rem; margin-bottom: 0.5rem;">Isi / Abstrak Dokumen:</h3>
+        <p style="color: #334155; line-height: 1.6; font-size: 0.95rem; white-space: pre-line;">
+            <%= document.content %>
+        </p>
+    </div>
+</div>
+
+<!-- Hasil Analisis Preprocessing & Token TF-IDF Dokumen -->
+<div class="card" style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.5rem;">
+    <h3 style="color: var(--color-navy); font-size: 1.15rem; margin-top: 0; margin-bottom: 1rem;">
+        ⚙️ Informasi Preprocessing & Term Frequency Dokumen
+    </h3>
+
+    <div style="margin-bottom: 1rem;">
+        <strong style="font-size: 0.9rem; color: #475569;">1. Token Hasil Preprocessing (Stopwords Removed & Stemmed):</strong>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.4rem;">
+            <% tokens.forEach(t => { %>
+                <span style="background: #f1f5f9; color: #334155; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.8rem; border: 1px solid #cbd5e1;">
+                    <%= t %>
+                </span>
+            <% }) %>
+        </div>
+    </div>
+
+    <div>
+        <strong style="font-size: 0.9rem; color: #475569;">2. Frekuensi Kemunculan Term (Term Frequency - TF):</strong>
+        <table style="width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.85rem;">
+            <thead>
+                <tr style="border-bottom: 2px solid #e2e8f0; text-align: left; color: #475569;">
+                    <th style="padding: 0.4rem;">Term Dasar</th>
+                    <th style="padding: 0.4rem;">Frekuensi (TF)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% Object.entries(tf).slice(0, 25).forEach(([term, count]) => { %>
+                    <tr style="border-bottom: 1px solid #f1f5f9;">
+                        <td style="padding: 0.4rem; font-weight: 500;"><%= term %></td>
+                        <td style="padding: 0.4rem;"><%= count %></td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<%- include('layouts/footer') %>
